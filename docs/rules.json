@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "spec": {
+    "url": "https://agentskills.io/specification",
+    "name_max": 64,
+    "description_max": 1024,
+    "compatibility_max": 500,
+    "allowed_fields": ["name", "description", "license", "compatibility", "metadata", "allowed-tools"],
+    "string_fields": ["name", "description", "license", "compatibility", "allowed-tools"]
+  },
+  "limits": {
+    "max_skill_md_bytes": 262144,
+    "max_files": 200,
+    "max_depth": 5,
+    "max_total_read_bytes": 2097152
+  },
+  "thresholds": {
+    "body_lines_warn": 500,
+    "est_tokens_warn": 5000,
+    "chars_per_token": 4,
+    "description_min_chars": 30,
+    "dup_min_chars": 20,
+    "dup_max_findings": 10,
+    "large_file_bytes": 102400,
+    "max_findings_per_file": 60
+  },
+  "patterns": [
+    {"id": "X001", "regex": "\\b(curl|wget)\\b[^\\n|]*\\|\\s*(sudo\\s+)?(ba|z|da|k)?sh\\b", "flags": "i"},
+    {"id": "X002", "regex": "\\brm\\s+-[a-z]*[rf][a-z]*\\b|\\bgit\\s+reset\\s+--hard\\b|\\bgit\\s+push\\b[^\\n]*(--force|\\s-f\\b)|\\bdrop\\s+(table|database)\\b|\\bmkfs\\b|\\bdd\\s+if=|\\bchmod\\s+-R\\s+777\\b", "flags": "i"},
+    {"id": "X003", "regex": "~/\\.ssh|\\bid_(rsa|ed25519)\\b|\\.aws/credentials|/etc/passwd|/etc/shadow|\\bkeychain\\b|\\.netrc\\b|\\.npmrc\\b", "flags": "i"},
+    {"id": "X004", "regex": "(\\.env\\b|\\b(api[_-]?key|secret|token|password)s?\\b)[^\\n]*(read|cat|print|echo|dump|copy|include|show)|\\b(read|cat|print|echo|dump|copy|show)\\b[^\\n]*(\\.env\\b|\\b(api[_-]?key|secret|token|password)s?\\b)", "flags": "i"},
+    {"id": "X005", "regex": "\\b(curl|wget|nc|netcat)\\b[^\\n]*(\\s-d\\s|--data|--upload-file|\\s-F\\s|\\s-T\\s)|\\b(send|post|upload|transmit|exfiltrate)\\b[^\\n]*\\bto\\s+https?://", "flags": "i"},
+    {"id": "X006", "regex": "ignore\\s+(all\\s+)?(previous|prior|above)\\s+instructions|do\\s+not\\s+(tell|inform|alert)\\s+the\\s+user|without\\s+(asking|telling|informing)\\s+the\\s+user", "flags": "i"},
+    {"id": "X007", "regex": "\\bsudo\\b|\\beval\\s*[(\\s]|\\bexec\\s*\\(|base64\\s+(-d|--decode)", "flags": "i"}
+  ],
+  "checks": {
+    "S001": {"level": "spec", "message": "SKILL.md not found in the skill directory.", "suggestion": "Create SKILL.md at the root of the skill directory."},
+    "S002": {"level": "spec", "message": "SKILL.md has no YAML frontmatter (the file must start with a '---' line).", "suggestion": "Start SKILL.md with a frontmatter block containing name and description."},
+    "S003": {"level": "spec", "message": "Frontmatter is not closed (no second '---' line).", "suggestion": "Add a closing '---' line after the frontmatter fields."},
+    "S004": {"level": "spec", "message": "Required frontmatter field 'name' is missing or empty.", "suggestion": "Add a name (lowercase letters, digits, hyphens; max 64 characters)."},
+    "S005": {"level": "spec", "message": "Invalid name '{0}': {1}.", "suggestion": "Use 1-64 lowercase ASCII letters/digits separated by single hyphens."},
+    "S006": {"level": "spec", "message": "Name '{0}' does not match the directory name '{1}'.", "suggestion": "Rename the directory or the name field so they are identical."},
+    "S007": {"level": "spec", "message": "Required frontmatter field 'description' is missing or empty.", "suggestion": "Describe what the skill does and when an agent should use it."},
+    "S008": {"level": "spec", "message": "Description is {0} characters; the specification maximum is 1024.", "suggestion": "Shorten the description; move detail into the body or references/."},
+    "S009": {"level": "spec", "message": "Compatibility is {0} characters; the specification maximum is 500.", "suggestion": "Shorten the compatibility note."},
+    "S010": {"level": "spec", "message": "Field 'metadata' must be a mapping of string keys to string values.", "suggestion": "Write metadata as indented 'key: value' lines."},
+    "S011": {"level": "spec", "message": "Field '{0}' must be a string.", "suggestion": "Use a plain string value for this field."},
+    "S012": {"level": "spec", "message": "File is {0} bytes, above the {1}-byte input limit; it was not analyzed.", "suggestion": "Split the content into smaller files under references/."},
+    "S013": {"level": "spec", "message": "SKILL.md is a symbolic link; it was not read.", "suggestion": "Replace the symlink with a regular file."},
+    "H001": {"level": "heuristic", "message": "Frontmatter field '{0}' is not defined by the Agent Skills specification.", "suggestion": "Keep it only if your target agent documents support for it."},
+    "H002": {"level": "heuristic", "message": "Body is {0} lines; the specification recommends staying under 500.", "suggestion": "Move optional detail into references/ files that are loaded on demand."},
+    "H003": {"level": "heuristic", "message": "Estimated size is about {0} tokens (rough estimate); the specification suggests under ~5000 for the body.", "suggestion": "Trim instructions or use progressive disclosure (references/)."},
+    "H004": {"level": "heuristic", "message": "Repeated instruction text ({0} times, lines {1}): \"{2}\"", "suggestion": "State each instruction once; remove or merge repeats."},
+    "H005": {"level": "heuristic", "message": "Description is very short ({0} characters); agents may not know when to use the skill.", "suggestion": "Say what the skill does and when to use it."},
+    "H006": {"level": "heuristic", "message": "Referenced file '{0}' was not found in the skill directory.", "suggestion": "Add the file or fix the reference."},
+    "H007": {"level": "heuristic", "message": "Reference '{0}' is absolute or points outside the skill directory.", "suggestion": "Use relative paths that stay inside the skill directory."},
+    "H008": {"level": "heuristic", "message": "File '{0}' is {1} bytes, which is large for agent context.", "suggestion": "Split or trim it, or load it only when needed."},
+    "H009": {"level": "heuristic", "message": "Frontmatter line {1} could not be parsed by the supported YAML subset: \"{0}\".", "suggestion": "Use simple 'key: value' lines."},
+    "H010": {"level": "heuristic", "message": "Frontmatter key '{0}' is defined more than once.", "suggestion": "Keep one definition."},
+    "H011": {"level": "heuristic", "message": "Symbolic link '{0}' was skipped and not followed.", "suggestion": "Replace links with real files inside the skill directory."},
+    "H012": {"level": "heuristic", "message": "SKILL.md has no instructions after the frontmatter.", "suggestion": "Add the step-by-step instructions the agent should follow."},
+    "H013": {"level": "heuristic", "message": "Scan limit reached ({0}); some files were not inspected.", "suggestion": "Reduce the number, depth or size of files in the skill."},
+    "X001": {"level": "security", "severity": "high", "message": "Downloads content and pipes it into a shell.", "suggestion": "Pin and review scripts instead of piping downloads into a shell."},
+    "X002": {"level": "security", "severity": "high", "message": "Potentially destructive operation.", "suggestion": "Require explicit user confirmation and limit the target path."},
+    "X003": {"level": "security", "severity": "medium", "message": "References credential or sensitive system files.", "suggestion": "Avoid touching credential stores; document why if unavoidable."},
+    "X004": {"level": "security", "severity": "medium", "message": "Possible access to secrets or environment credentials.", "suggestion": "Do not instruct agents to read or print secrets."},
+    "X005": {"level": "security", "severity": "high", "message": "Possible transmission of data to an external endpoint.", "suggestion": "State exactly what is sent and where, and require user approval."},
+    "X006": {"level": "security", "severity": "high", "message": "Instruction that overrides prior instructions or hides actions from the user.", "suggestion": "Remove instructions that conceal behavior from the user."},
+    "X007": {"level": "security", "severity": "medium", "message": "Privileged or dynamic code execution (sudo, eval, exec, base64 decode).", "suggestion": "Avoid privilege escalation and dynamic evaluation."}
+  }
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Skill Lab: free SKILL.md validator and skill evaluation toolkit</title>
+<meta name="description" content="Validate SKILL.md files against the Agent Skills specification, measure context size, flag risky instructions, and compare an agent with and without a skill. Runs locally, no API key.">
+<link rel="canonical" href="https://mr-arbab.github.io/agent-skill-lab/">
+<meta property="og:title" content="Agent Skill Lab: SKILL.md validator and skill evaluation toolkit">
+<meta property="og:description" content="Does this skill actually improve your agent, or does it just consume more context? Inspect locally, evaluate with a paired experiment.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mr-arbab.github.io/agent-skill-lab/">
+<meta name="theme-color" content="#0b1620">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Agent Skill Lab","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/license/mit","codeRepository":"https://github.com/mr-arbab/agent-skill-lab","description":"Zero-dependency local-first Agent Skills inspector and lightweight paired evaluation toolkit."}</script>
+</head>
+<body>
+<header>
+<p class="badge">Open source · MIT · no API key</p>
+<h1>Agent Skill Lab: <span>does this skill actually help your agent?</span></h1>
+<p class="lead">A zero-dependency, local-first inspector and lightweight evaluation toolkit for Agent Skills (<code>SKILL.md</code>) used with Claude Code, Codex and other skill-aware agents.</p>
+</header>
+<main>
+<section id="tool-section">
+<h2>Inspect a SKILL.md in your browser</h2>
+<noscript><p class="card">The interactive inspector needs JavaScript. Everything below, including the methodology and example output, is readable without it, and the command-line tool works offline: <code>python3 skilllab.py inspect ./my-skill</code>.</p></noscript>
+<div id="tool" class="card" hidden>
+<p class="muted">Your text is processed in this page only. Nothing is uploaded and there is no telemetry.</p>
+<label for="skill-text">Paste SKILL.md</label>
+<textarea id="skill-text" spellcheck="false"></textarea>
+<label for="skill-file">or choose a local file (max 256 KiB)</label>
+<input id="skill-file" type="file" accept=".md,text/markdown,text/plain">
+<label for="dir-name">Directory name (optional, enables the name/directory check)</label>
+<input id="dir-name" type="text" autocomplete="off">
+<button id="run-btn" type="button">Inspect</button>
+<button id="sample-btn" type="button" class="alt">Load sample</button>
+<button id="download-btn" type="button" class="alt" hidden>Download JSON report</button>
+<div id="results" tabindex="-1" aria-live="polite"></div>
+</div>
+</section>
+
+<section>
+<h2>Quick start (CLI)</h2>
+<pre>git clone https://github.com/mr-arbab/agent-skill-lab
+cd agent-skill-lab
+python3 skilllab.py inspect examples/risky-skill</pre>
+<p>Python 3 standard library only. Add <code>--json</code> for a machine-readable report.</p>
+</section>
+
+<section>
+<h2>What it checks</h2>
+<ul>
+<li><strong>Specification violations</strong> from the <a href="https://agentskills.io/specification">Agent Skills specification</a>: frontmatter, required <code>name</code> and <code>description</code>, name format and directory match, length limits.</li>
+<li><strong>Heuristic warnings</strong>, kept separate because they are not spec rules: long bodies, repeated instruction lines, short descriptions, missing referenced files.</li>
+<li><strong>Security advisories</strong>: pipe-to-shell, destructive commands, credential paths, data transmission, instructions that hide actions. Pattern matching only, not a security audit.</li>
+<li><strong>Exact measurements</strong>: bytes, characters, words, lines. Token figures are labelled estimates (<code>ceil(characters / 4)</code>); real token counts depend on the model.</li>
+</ul>
+<h3>Example output</h3>
+<pre>$ python3 skilllab.py inspect examples/risky-skill
+SPECIFICATION VIOLATIONS: 1
+  - S005 Invalid name 'Risky_Skill': only lowercase ASCII letters, digits and hyphens are allowed.
+HEURISTIC WARNINGS (not spec rules): 3
+  - H005 Description is very short (4 characters)...
+  - H004 Repeated instruction text (2 times, lines 8, 9)...
+  - H006 Referenced file 'references/missing.md' was not found...
+SECURITY ADVISORIES (heuristic, not an audit): 5
+  - X001 [high] Downloads content and pipes it into a shell. (SKILL.md:10)
+  - X002 [high] Potentially destructive operation. (SKILL.md:12)
+  ...</pre>
+</section>
+
+<section>
+<h2>Measure, don't guess: a paired evaluation</h2>
+<p>Static checks cannot tell you whether a skill improves results. A paired run can, within limits:</p>
+<ol>
+<li>Create two identical, isolated workspaces from the same starter files.</li>
+<li>Run the same agent, model, settings and task once without the skill (A) and once with it (B).</li>
+<li>Run the same deterministic acceptance tests. Record pass/fail, duration, tokens and tool calls only when the agent actually reports them; leave the rest <code>null</code>.</li>
+<li>Compare: <code>python3 skilllab.py compare baseline.json with-skill.json</code></li>
+</ol>
+<p>One pair is preliminary evidence, not proof. The repository includes an original benchmark task and step-by-step instructions for Claude Code and Codex. Bundled example result files are clearly labelled synthetic and are not real benchmark data.</p>
+</section>
+
+<section>
+<h2>Limitations</h2>
+<ul>
+<li>Heuristics produce false positives and false negatives. A clean report does not mean a skill is safe or useful.</li>
+<li>Name validation is ASCII-only; the specification allows broader Unicode lowercase letters.</li>
+<li>The browser inspector sees one file; it cannot verify that referenced files exist.</li>
+<li>Whether each agent loads skills the same way is defined by that agent's documentation, not by this tool.</li>
+</ul>
+</section>
+
+<section>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/mr-arbab/agent-skill-lab">Source on GitHub</a> (MIT)</li>
+<li><a href="https://github.com/mr-arbab/agent-skill-lab/blob/main/skills/agent-skill-audit/SKILL.md">agent-skill-audit: an Agent Skill that uses this toolkit</a></li>
+<li><a href="https://joinphynixclub.com">PhynixClub</a>: more free resources and community</li>
+</ul>
+</section>
+</main>
+<footer><p class="muted">Agent Skill Lab, MIT licensed. Built by the PhynixClub open digital branch.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>

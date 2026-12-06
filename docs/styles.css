@@ -1,0 +1,22 @@
+:root{--sky:#9CDAF9;--orange:#FD5603;--bg:#0b1620;--panel:#12222f;--text:#eaf3f9;--muted:#b4c5d1;--line:#2a4152}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header,footer{max-width:60rem;margin:0 auto;padding:1rem 1.25rem}
+a{color:var(--sky)}a:hover{color:#fff}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2;margin:.5rem 0}
+h1 span{color:var(--orange)}h2{margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;color:var(--sky)}
+.lead{font-size:1.1rem;color:var(--muted)}.muted{color:var(--muted);font-size:.92rem}
+pre,code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto}
+code.excerpt{display:block;color:var(--muted);overflow-wrap:anywhere}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.25rem}
+label{display:block;font-weight:600;margin:.8rem 0 .25rem}
+textarea,input[type=text],input[type=file]{width:100%;background:#08111a;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:.6rem;font:inherit}
+textarea{min-height:12rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem}
+button{background:var(--orange);color:#111;border:0;border-radius:6px;padding:.6rem 1.1rem;font:inherit;font-weight:700;cursor:pointer;margin:.6rem .5rem 0 0}
+button.alt{background:var(--sky)}button:hover{filter:brightness(1.1)}
+table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left}caption{text-align:left;color:var(--muted);padding-bottom:.3rem}
+#results{margin-top:1rem}#results:focus{outline:none}.group li{margin:.4rem 0;overflow-wrap:anywhere}
+.badge{display:inline-block;background:var(--sky);color:#111;border-radius:4px;padding:0 .4rem;font-size:.8rem;font-weight:700}
+@media (max-width:40rem){main,header,footer{padding:.75rem}th,td{padding:.3rem}}

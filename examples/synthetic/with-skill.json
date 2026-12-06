@@ -1,0 +1,1 @@
+{"schema":"skilllab.run/1","label":"SYNTHETIC FIXTURE - not a real run","synthetic":true,"with_skill":true,"agent":"example-agent","model":"example-model","cli_version":"0.0.0","skill_version":"1.0.0","task_id":"task-001-slugify","passed":true,"tests_passed":10,"tests_total":10,"duration_seconds":125,"tokens":{"input":1400,"output":600,"total":null},"tool_calls":null,"errors":[]}

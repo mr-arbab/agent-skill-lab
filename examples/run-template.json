@@ -1,0 +1,18 @@
+{
+  "schema": "skilllab.run/1",
+  "label": "describe this run",
+  "synthetic": false,
+  "with_skill": false,
+  "agent": null,
+  "model": null,
+  "cli_version": null,
+  "skill_version": null,
+  "task_id": "task-001-slugify",
+  "passed": null,
+  "tests_passed": null,
+  "tests_total": null,
+  "duration_seconds": null,
+  "tokens": {"input": null, "output": null, "total": null},
+  "tool_calls": null,
+  "errors": []
+}
