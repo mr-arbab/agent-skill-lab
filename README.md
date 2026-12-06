@@ -1,7 +1,5 @@
 # Agent Skill Lab
 
-[![CI](https://github.com/mr-arbab/agent-skill-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/mr-arbab/agent-skill-lab/actions/workflows/ci.yml)
-
 **Does this skill actually improve my agent, or does it just consume more context?**
 
 A zero-dependency, local-first Agent Skills inspector and lightweight evaluation toolkit for Claude Code, Codex and skill-aware AI agents. Python 3 standard library and vanilla JavaScript. No API key, no network access, no telemetry.
