@@ -1,6 +1,6 @@
 # PhynixClub Resource: publication package
 
-**Status:** not yet published. No browser or authenticated publishing tool was available in the build session, and production authentication must not be bypassed. Publish manually as below.
+**Status:** published at https://joinphynixclub.com/explore/p/ef6eeab0-54d5-4c78-90eb-ae124eaa0a2a (the steps below are kept for reference).
 
 ## Manual steps
 1. Sign in at https://joinphynixclub.com.

@@ -1,0 +1,41 @@
+name: Agent Skill Lab check
+description: Statically inspect Agent Skill directories with Agent Skill Lab. Read-only; inspected content is never executed.
+branding:
+  icon: check-circle
+  color: orange
+inputs:
+  paths:
+    description: Newline-separated skill directories, relative to the repository root.
+    required: true
+  strict:
+    description: Also fail on heuristic warnings and security advisories ("true"/"false").
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Inspect skills
+      shell: bash
+      env:
+        SKILL_PATHS: ${{ inputs.paths }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        set -u
+        status=0
+        root=$(realpath -- "$GITHUB_WORKSPACE")
+        while IFS= read -r p; do
+          p="${p%$'\r'}"
+          [ -z "$p" ] && continue
+          case "$p" in
+            /*|*..*) echo "::error::Rejected unsafe path: $p"; status=1; continue ;;
+          esac
+          real=$(realpath -m -- "$root/$p")
+          case "$real" in
+            "$root"/*) ;;
+            *) echo "::error::Path escapes the workspace: $p"; status=1; continue ;;
+          esac
+          args=(inspect "$real")
+          [ "$STRICT" = "true" ] && args+=(--strict)
+          python3 "$GITHUB_ACTION_PATH/skilllab.py" "${args[@]}" || status=1
+        done <<< "$SKILL_PATHS"
+        exit "$status"

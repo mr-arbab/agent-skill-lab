@@ -1,15 +1,18 @@
 # Agent Skill Lab
 
+[![CI](https://github.com/mr-arbab/agent-skill-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/mr-arbab/agent-skill-lab/actions/workflows/ci.yml)
+
 **Does this skill actually improve my agent, or does it just consume more context?**
 
 A zero-dependency, local-first Agent Skills inspector and lightweight evaluation toolkit for Claude Code, Codex and skill-aware AI agents. Python 3 standard library and vanilla JavaScript. No API key, no network access, no telemetry.
 
-- **Browser inspector:** https://mr-arbab.github.io/agent-skill-lab/ (paste a `SKILL.md`; processed locally in your browser)
-- **CLI:** static inspection of a skill directory
-- **Paired evaluation:** run an agent with and without a skill, then compare real measurements
-- **Agent Skill:** [`skills/agent-skill-audit`](skills/agent-skill-audit/SKILL.md)
+**Install the audit skill** (via the [Vercel Skills CLI](https://github.com/vercel-labs/skills); the install is verified, its use by a given agent is not):
 
-## Quick start
+```
+npx skills add mr-arbab/agent-skill-lab --skill agent-skill-audit
+```
+
+**Or run the inspector directly:**
 
 ```
 git clone https://github.com/mr-arbab/agent-skill-lab && cd agent-skill-lab
@@ -22,15 +25,45 @@ Real output (abridged, from this repository's `examples/risky-skill`):
 SPECIFICATION VIOLATIONS: 1
   - S005 Invalid name 'Risky_Skill': only lowercase ASCII letters, digits and hyphens are allowed.
 HEURISTIC WARNINGS (not spec rules): 3
-  - H005 Description is very short (4 characters); ...
   - H004 Repeated instruction text (2 times, lines 8, 9): "always run the tests before you finish the task."
   - H006 Referenced file 'references/missing.md' was not found in the skill directory.
 SECURITY ADVISORIES (heuristic, not an audit): 5
   - X001 [high] Downloads content and pipes it into a shell. (SKILL.md:10)
-  - X002 [high] Potentially destructive operation. (SKILL.md:12)
 ```
 
+- **Browser demo** (paste a `SKILL.md`; processed locally, nothing uploaded): https://mr-arbab.github.io/agent-skill-lab/
+- **CI:** [check skills on every pull request](#ci-integration)
+- **Write-up and community:** [PhynixClub](https://joinphynixclub.com) ([Explore Resource](https://joinphynixclub.com/explore/p/ef6eeab0-54d5-4c78-90eb-ae124eaa0a2a))
+- **Agent Skill:** [`skills/agent-skill-audit`](skills/agent-skill-audit/SKILL.md)
+
 `--json` prints a machine-readable report. Exit code is 1 when there are specification violations (`--strict`: any finding).
+
+## CI integration
+
+Add `.github/workflows/skills.yml` to your repository:
+
+```yaml
+name: Skill check
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4   # pin to a commit SHA in production
+      - uses: mr-arbab/agent-skill-lab@v0.2.0
+        with:
+          paths: |
+            skills/my-skill
+            skills/another-skill
+```
+
+Read-only, no secrets or network calls, and inspected skills are never executed. Paths must be relative and stay inside the workspace. Set `strict: "true"` to also fail on heuristic warnings and security advisories. Consider pinning the action to a commit SHA.
+
+**Optional badge** for your own README, using your workflow's status:
+`[![Skill check](https://github.com/OWNER/REPO/actions/workflows/skills.yml/badge.svg)](https://github.com/mr-arbab/agent-skill-lab)`
+It shows only that the static check passed. It is not a security guarantee and says nothing about whether a skill improves an agent.
 
 ## What it reports
 
