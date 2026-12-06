@@ -5,6 +5,7 @@ license: MIT
 compatibility: Needs python3 and a local copy of the Agent Skill Lab repository (skilllab.py). Not verified against any specific agent.
 metadata:
   source: https://github.com/mr-arbab/agent-skill-lab
+  resource: https://joinphynixclub.com/explore/p/ef6eeab0-54d5-4c78-90eb-ae124eaa0a2a
 ---
 
 # Agent Skill Audit

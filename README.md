@@ -71,7 +71,7 @@ Full steps for Claude Code and Codex: [`benchmarks/task-001-slugify/README.md`](
 
 ## More from PhynixClub
 
-Write-up and community: https://joinphynixclub.com (the Explore Resource for this project will be linked here once published). The toolkit is MIT licensed and needs no registration.
+Read the [Agent Skill Lab Resource on PhynixClub Explore](https://joinphynixclub.com/explore/p/ef6eeab0-54d5-4c78-90eb-ae124eaa0a2a). The toolkit is MIT licensed and needs no registration.
 
 ## License
 
